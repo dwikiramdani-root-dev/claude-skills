@@ -1,0 +1,9 @@
+{
+  "name": "claude-skills",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test plugins/dwiki-dev/hooks/guard.test.mjs install/install.test.mjs",
+    "validate": "claude plugin validate . && claude plugin validate plugins/dwiki-dev"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "protectedBranches": ["main", "master"],
+  "protectedProjects": ["your-prod-project-id"],
+  "requireDryRun": ["backfill", "migrate"]
+}

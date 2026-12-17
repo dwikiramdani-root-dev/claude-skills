@@ -1,0 +1,14 @@
+{
+  "name": "dwiki-claude",
+  "description": "dwikiramdani-root-dev's personal Claude Code setup: workflow skills and guard hooks.",
+  "owner": {
+    "name": "dwikiramdani-root-dev"
+  },
+  "plugins": [
+    {
+      "name": "dwiki-dev",
+      "source": "./plugins/dwiki-dev",
+      "description": "Personal dev workflow: dev-flow, project-overlay and rtk skills, plus a guard hook that blocks pushes to protected branches, force-pushes, commands against protected cloud projects and data scripts run without --dry-run."
+    }
+  ]
+}
