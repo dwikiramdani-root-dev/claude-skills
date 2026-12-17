@@ -90,6 +90,9 @@ npx skills@latest add mattpocock/skills
 
 The installer runs both of these for you unless you pass `--skip-deps`.
 
+Phase 4 (watching the PR) uses your host's PR watcher if it has one, such as the Claude desktop
+app's, and otherwise asks you to type `/steward`. With neither, Phase 4 says it is not running.
+
 ## Install the plugin only
 
 ```bash
@@ -104,13 +107,15 @@ Then type `/dev-flow` in Claude Code, or just start a feature and it will pick i
 ```
 ONE SESSION
 
-0. INTAKE     full ticket or your own description? + ticket number and link
+0. INTAKE     full ticket or your own description? + number and link
+              does it cross repos? → lead repo + one alignment spec
 
 1. PLAN       feature → grilling (automatic, ends when you say stop)
                       → domain-modeling (only if the domain model moves)
               bug     → systematic-debugging
               both    → superpowers:writing-plans
               ⇒ a plan file on disk
+              too big for one plan? → decisions record, then a plan per slice
 
               ⇣ STOP. You decide when implementation starts.
 
@@ -121,6 +126,11 @@ ONE SESSION
 3. REVIEW     fast checks → /code-review → /improve-codebase-architecture
               → your project's full gate, which must pass
               ⇒ commit, push, draft PR. Never ready, never merged.
+              sliced? → ledger gets the gate results: what actually ran, and what didn't
+
+4. WATCH      host PR watcher, or you type /steward
+              CI failure → flake or real → fix, push   review comment → fix, or tell you why not
+              fixes only: never replies, never ready or merge unless the overlay grants it
 ```
 
 Three properties that are load-bearing, and the reasons they are there:
@@ -132,10 +142,11 @@ only in the transcript is on a timer; the plan file is what survives it.
 so the main thread stays small across a long session. This is what makes one-session work
 survivable, more than model choice does.
 
-**The agent stops between phase 1 and phase 2, and stops again at a draft PR.** Approving a plan
+**The agent stops between phase 1 and phase 2, and hands over at a draft PR.** Approving a plan
 approves the plan, not the start of the work. Phase 3 may commit, push and open a PR, but only on
-the ticket's own branch, only once the full gate is green, and only as a draft. Marking it ready,
-merging, and anything touching the default branch stay yours.
+the ticket's own branch, only once the full gate is green, and only as a draft. Phase 4 then only
+pushes fixes to that branch. Marking it ready, merging, and anything touching the default branch
+stay yours, unless a project's overlay explicitly grants them.
 
 ## The two-layer idea
 
