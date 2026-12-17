@@ -1,0 +1,12 @@
+{
+  "name": "dwiki-dev",
+  "description": "Personal dev workflow: plan, TDD through subagents, review gate, draft PR - plus a guard hook for protected branches and cloud projects.",
+  "version": "1.0.0",
+  "author": {
+    "name": "dwikiramdani-root-dev"
+  },
+  "homepage": "https://github.com/dwikiramdani-root-dev/claude-skills",
+  "repository": "https://github.com/dwikiramdani-root-dev/claude-skills",
+  "license": "MIT",
+  "keywords": ["skills", "workflow", "tdd", "guardrails"]
+}
