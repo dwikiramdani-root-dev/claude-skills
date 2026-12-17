@@ -1,10 +1,68 @@
 # claude-skills
 
-A development workflow for [Claude Code](https://claude.com/claude-code), packaged as installable
-skills: stress-test the plan, implement it test-first through subagents, then gate it behind a
-real review before anything gets committed.
+A development workflow for [Claude Code](https://claude.com/claude-code), packaged as a plugin:
+stress-test the plan, implement it test-first through subagents, then gate it behind a real review
+before anything gets committed. Plus a guard hook, and a one-command installer that rebuilds the
+whole setup on a new machine or a new Claude account.
 
-Three skills:
+## Quick start (new machine or account)
+
+```bash
+git clone git@github.com:dwikiramdani-root-dev/claude-skills.git
+cd claude-skills
+./install.sh            # Windows: .\install.ps1
+```
+
+Add `--dry-run` to see every change first. The installer is idempotent, so re-running it is safe.
+It:
+
+1. merges `home/settings.base.json` into `~/.claude/settings.json` (lists are unioned, your
+   existing values win, a timestamped backup is kept);
+2. adds an `@.../home/CLAUDE.md` import to `~/.claude/CLAUDE.md`, so your personal instructions
+   stay in this repo;
+3. creates `~/.claude/guard.json` if missing;
+4. removes old `~/.claude/skills/<name>` links into this repo's former `skills/` folder;
+5. adds this repo as the `dwiki-claude` plugin marketplace and installs `dwiki-dev`;
+6. installs the prerequisites below (skip with `--skip-deps`).
+
+What it cannot do: claude.ai connectors (Notion, Figma, Gmail, …) belong to the Claude account.
+Reconnect them after switching accounts.
+
+To try local changes before pushing: `./install.sh --local` installs the plugin from your checkout.
+
+## Layout
+
+```
+.claude-plugin/marketplace.json   this repo is a plugin marketplace
+plugins/dwiki-dev/
+  skills/                         dev-flow, project-overlay, rtk
+  hooks/                          hooks.json + guard.mjs (+ tests)
+home/                             what a plugin cannot carry
+  CLAUDE.md                       personal instructions, imported from ~/.claude/CLAUDE.md
+  settings.base.json              generic permissions and secret-file deny rules
+  guard.example.json              guard config template
+install/install.mjs               the installer (install.sh / install.ps1 call it)
+```
+
+Run the tests with `npm test`, validate manifests with `npm run validate`.
+
+## The guard hook
+
+Runs before every Bash and PowerShell command.
+
+| Command | Result |
+|---|---|
+| `git push --force` / `-f` / `+ref` | denied (`--force-with-lease` is allowed) |
+| push to, or delete, a protected branch (default `main`, `master`); `push --all/--mirror` | denied |
+| names a protected cloud project (`--project`, `-P`, `firebase use`, `gcloud config set project`, `GOOGLE_CLOUD_PROJECT=`…) | asks you |
+| matches a `requireDryRun` pattern without `--dry-run` | asks you |
+
+Configure it with `guard.json`: `~/.claude/guard.json` for your machine, and/or
+`.claude/guard.json` in any project folder or ancestor (lists from both are combined). See
+`home/guard.example.json`. **Keep real project ids out of this public repo.** Put them in the
+local file or in the work repo itself.
+
+## Skills
 
 | Skill | What it is |
 |---|---|
@@ -30,10 +88,13 @@ npx skills@latest add mattpocock/skills
 > `~/.claude/skills/`. Prune what you do not want by removing symlinks from `~/.claude/skills/`;
 > the originals stay in `~/.agents/skills/` and relink with `ln -s`.
 
-## Install
+The installer runs both of these for you unless you pass `--skip-deps`.
+
+## Install the plugin only
 
 ```bash
-npx skills@latest add dwikiramdani-root-dev/claude-skills
+claude plugin marketplace add dwikiramdani-root-dev/claude-skills
+claude plugin install dwiki-dev@dwiki-claude
 ```
 
 Then type `/dev-flow` in Claude Code, or just start a feature and it will pick it up.
