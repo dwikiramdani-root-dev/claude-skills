@@ -70,12 +70,20 @@ server):
 <command>
 ```
 
+**Known flaky checks.** `dev-flow` Phase 4 decides "flake or real" before touching code on a red
+CI run. Name each known flake, how it fails, and its fix:
+
+```
+<e.g. "build: Failed to fetch font from Google Fonts" - unrelated to the change; rerun the job>
+```
+
 ---
 
 ## 4. Ticket, branch and PR conventions
 
-> `dev-flow` asks for a ticket up front, cuts a branch before Phase 2, and opens a **draft** PR at
-> the end of Phase 3. All three need project-specific answers. Without them the agent invents a
+> `dev-flow` asks for a ticket up front, cuts a branch before Phase 2, opens a **draft** PR at the
+> end of Phase 3, and watches it through CI and review in Phase 4. All of these need
+> project-specific answers. Without them the agent invents a
 > branch name and a PR shape, and both are then wrong in a way nobody notices until review.
 
 **Ticket system.** Which one, and the URL shape so a bare number can be turned into a link:
@@ -99,8 +107,7 @@ from something other than the default branch, say so and name it.
 <e.g. staging - main moves only on a release>
 ```
 
-Check `origin/HEAD` rather than assuming. Getting this wrong means branching from stale code and
-opening every PR against the wrong target.
+Confirm it from `origin/HEAD`, not from memory.
 
 **What CI runs, and on what trigger.** The question an agent needs answered is *"after I push, what
 has actually been checked?"*:
@@ -112,9 +119,19 @@ has actually been checked?"*:
 If any suite is delegated to CI rather than run locally, say so and say who decided. Otherwise an
 agent will either waste a session trying to run it or, worse, imply it passed.
 
-**Say whether draft PRs skip anything.** Expensive suites are often configured to skip drafts and
-run only when a PR is marked ready. `dev-flow` ends at a draft, so where this applies the handover
-has a hole in it that nobody is told about.
+**Suites that skip draft PRs.** Name them, or write "none". `dev-flow` hands over a draft, so
+these have not run at handover:
+
+```
+<e.g. mobile E2E (.github/workflows/e2e.yml) - runs only once a PR is marked ready>
+```
+
+**PR authority.** What the agent may do to a PR beyond pushing fixes in Phase 4: mark it ready,
+request reviewers, merge, enable auto-merge. Default is nothing; grant each item explicitly:
+
+```
+<e.g. "none", or "may mark ready once CI is green; never merge">
+```
 
 **PR template.** Where it lives, if it exists:
 
@@ -152,4 +169,5 @@ Common ones worth stating explicitly if they apply:
 - [ ] Every command actually run once, not written from memory
 - [ ] Branch convention copied from a branch that exists, not from the style guide
 - [ ] Branch protection checked by trying it, not by reading the settings page
+- [ ] PR authority stated, even if it is "none"
 - [ ] Nothing in it would be a disclosure if the repo became public

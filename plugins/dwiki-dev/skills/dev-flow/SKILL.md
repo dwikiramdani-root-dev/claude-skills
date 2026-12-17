@@ -24,13 +24,13 @@ Ask for all of this in one message, before anything else:
 1. **Which input are you giving me** - the full ticket pasted in, or your own description and
    instructions? Ask; do not choose. A pasted ticket is not automatically the whole story, and a
    user's summary is not automatically complete.
-2. **Ticket number and link.** Both. The number names the branch, the link goes in the PR body.
-   Asking now means never asking twice.
+2. **Ticket number and link.** Both. The number usually goes in the branch name (Phase 2), the
+   link goes in the PR body. Asking now means never asking twice.
 3. **Does this ticket cross repositories?** Ask outright. One ticket touching a web app, a mobile
    app and a backend is normal, and discovering it in Phase 2 means re-planning.
 
-No ticket for this work? Say so and continue, but ask what the branch should be called - the
-naming convention has lost its input.
+No ticket for this work? Say so and continue. Phase 2 will then need a branch name with no ticket
+number in it: ask for one now, or say you will propose one in the repo's existing shape.
 
 ### If the ticket crosses repositories
 
@@ -43,6 +43,9 @@ it rather than restating it, and the other repos' PRs link back to it.
 One alignment spec, one plan per repo, one branch per repo, one draft PR per repo. Do not try to
 make a single plan span repositories: the gates, the review and the merge are all per-repo, so a
 shared plan just hides which parts are verified.
+
+Work the repositories one at a time, lead repo first. Moving to the next repository's branch is
+still a branch switch (see Guardrails): say which repo is next and wait for the user's go-ahead.
 
 ---
 
@@ -87,17 +90,20 @@ reviewable PR. Do not write one enormous plan. Slice it.
 2. **Cut slices that each land on their own.** A slice is a plan file and a PR, not a chapter.
    Number them, and say which slices depend on which.
 3. **Write a plan per slice**, when that slice starts - not all of them up front. Later slices get
-   better plans once earlier ones have taught you something.
-4. **Write a kickoff** if a different session will pick the ticket up mid-flight. It says what is
-   already decided, what is already built, what reading order to follow, and what will waste time
-   if rediscovered.
+   better plans once earlier ones have taught you something. Every slice plan ends at the STOP
+   below: the user starts each slice's implementation, not just the first.
+4. **Write a kickoff** only if the user decides the ticket will continue in another session. It
+   says what is already decided, what is already built, what reading order to follow, and what
+   will waste time if rediscovered.
 
 Name these so they sort together with the ticket: a shared `<date>-<ticket>-` prefix.
 
 ### Ledgers
 
-**Each slice gets a ledger, written during Phase 2 and finished before Phase 3 ends.** It records
-what actually happened, as against what the plan said would happen:
+**Each slice gets a ledger.** Start it in Phase 2, add the gate results in Phase 3, add every fix
+in Phase 4, and close it when the PR is merged or closed. Unsliced tickets have no ledger: their
+Phase 3 and Phase 4 reports carry the same facts. The ledger records what actually happened, as
+against what the plan said would happen:
 
 - Task results, including anything that turned out differently.
 - **Gate results, honestly.** Which gates passed, which failed, which were skipped and on whose
@@ -201,7 +207,7 @@ Cheap correctness first, so no tokens are spent reviewing code that does not com
      opened has *less* coverage than a ready one, and nothing in the PR says so. Name the suite
      that did not run. Still do not mark it ready yourself - marking ready is the user's call,
      and it is also what starts the expensive job.
-8. **Finish the ledger** if the ticket was sliced. Gate results go in as they actually came out.
+8. **Add the gate results to the ledger** if the ticket was sliced, as they actually came out.
 9. **Report, then go to Phase 4.** Give the PR URL, what passed, and what did not, with the
    actual output. Then start Phase 4 straight away; it is part of this workflow, not a follow-up.
 
@@ -255,10 +261,10 @@ Use the first of these that exists:
 
 | Event | Do |
 |---|---|
-| CI check fails | Read the failing job's log. Decide **flake or real** before touching code: the overlay lists known flakes and their fix (usually rerun the failed jobs). Real failure: reproduce locally, fix, run fast checks, push. |
+| CI check fails | Read the failing job's log. Decide **flake or real** before touching code: check the overlay's known flaky checks, if it lists any (the fix is usually rerunning the failed jobs). Real failure: reproduce locally, fix, run fast checks, push. |
 | Review comment | Make the change it asks for if it is correct. If it is wrong or unclear, do not push anything for it: tell the user what the comment says and why you disagree (`superpowers:receiving-code-review`). |
 | Conflict with base | Report it. Do not merge or rebase the base branch in unless the user, or a reviewer on the PR, asks. |
-| PR merged or closed | Finish the ledger, report, stop watching. |
+| PR merged or closed | Close the ledger if there is one, report, stop watching. |
 
 ### Rules while watching
 
@@ -269,8 +275,10 @@ Use the first of these that exists:
 - **One commit per fix**, message naming what it answers (CI job or comment), so the reviewer can
   match them up.
 - **Never** mark the PR ready, request reviewers, approve, merge, or enable auto-merge - unless
-  the overlay or the user explicitly authorises it for this repo.
-- **Record every fix in the ledger** as it lands: event, cause, fix, gate result.
+  the overlay's "PR authority" slot or the user explicitly grants it for this repo. This is the
+  only exception to the Guardrails below, and it applies in Phase 4 only.
+- **Record every fix** as it lands - event, cause, fix, gate result - in the ledger if the ticket
+  has one, otherwise in your report to the user.
 - **Stop and ask** when the same check fails twice after your fixes, or a comment would change
   the agreed plan. Those are design questions, not watch duties.
 
@@ -280,10 +288,11 @@ Use the first of these that exists:
 
 - **Never start Phase 2 automatically.** Phase 1 ends with a plan handed over, then you wait for
   an explicit instruction to implement. The user starts the work, every time.
-- **Commit, push and PR are authorised in Phases 3 and 4 only**, on the ticket's own branch, as a
-  draft, and only after the gate passes (Phase 4: fix commits on that same branch). That
-  authorisation does not extend to the default branch, to marking a PR ready, to merging, or to
-  any other point in the session.
+- **Commit, push and PR are authorised in Phases 3 and 4 only**, on the ticket's own branch.
+  Phase 3: one draft PR, only after the full gate passes. Phase 4: fix commits on that same
+  branch, at the bar its rules set. That authorisation does not extend to the default branch, to
+  any other point in the session, or - except where Phase 4's PR-authority rule grants it - to
+  marking a PR ready or merging.
 - **Branches are created in Phase 2 only.** Never switch branches without explicit instruction.
 - **Never `git add .`** - stage by explicit path.
 - Report failures faithfully, with output. Never claim completion on unverified work.
