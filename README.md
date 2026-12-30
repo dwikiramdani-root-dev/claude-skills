@@ -23,7 +23,7 @@ It:
 3. creates `~/.claude/guard.json` if missing;
 4. removes old `~/.claude/skills/<name>` links into this repo's former `skills/` folder;
 5. adds this repo as the `dwiki-claude` plugin marketplace and installs `dwiki-dev`;
-6. installs the prerequisites below (skip with `--skip-deps`).
+6. installs the prerequisites and extra plugins below (skip both with `--skip-deps`).
 
 What it cannot do: claude.ai connectors (Notion, Figma, Gmail, …) belong to the Claude account.
 Reconnect them after switching accounts.
@@ -89,6 +89,22 @@ npx skills@latest add mattpocock/skills
 > the originals stay in `~/.agents/skills/` and relink with `ln -s`.
 
 The installer runs both of these for you unless you pass `--skip-deps`.
+
+### Extra plugins
+
+`dev-flow` does not need these, but they are part of the setup, so the installer adds them too:
+
+| Plugin | Use it for |
+|---|---|
+| `claude-code-setup` | Ask for "Claude Code automation recommendations" in a repo: suggests hooks, skills, subagents and MCP servers. |
+| `claude-security` | Type `/claude-security`: scan a repo or a diff for vulnerabilities, triage findings, suggest patches. Scans use many agents, so start with a small scope. |
+
+```bash
+claude plugin install claude-code-setup@claude-plugins-official
+claude plugin install claude-security@claude-plugins-official
+```
+
+To add another official plugin, put its name in `OFFICIAL_PLUGINS` in `install/install.mjs`.
 
 Phase 4 (watching the PR) uses your host's PR watcher if it has one, such as the Claude desktop
 app's, and otherwise asks you to type `/steward`. With neither, Phase 4 says it is not running.

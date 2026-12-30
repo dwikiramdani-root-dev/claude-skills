@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { mergeSettings, withImport, importLine } from './install.mjs';
+import { mergeSettings, withImport, importLine, depCommands } from './install.mjs';
 
 test('mergeSettings unions arrays and keeps existing scalars', () => {
   const merged = mergeSettings(
@@ -25,6 +25,15 @@ test('withImport appends once', () => {
 
 test('importLine uses forward slashes', () => {
   assert.equal(importLine('D:\\a\\b'), '@D:/a/b/home/CLAUDE.md');
+});
+
+test('depCommands adds the official marketplace before installing every plugin from it', () => {
+  const cmds = depCommands().map(([cmd, args]) => [cmd, ...args].join(' '));
+  assert.equal(cmds[0], 'claude plugin marketplace add anthropics/claude-plugins-official');
+  for (const name of ['superpowers', 'claude-code-setup', 'claude-security']) {
+    assert.ok(cmds.includes(`claude plugin install ${name}@claude-plugins-official`), `${name} is not installed`);
+  }
+  assert.ok(cmds.includes('npx skills@latest add mattpocock/skills'));
 });
 
 test('installer into a scratch dir is idempotent and never touches the real ~/.claude', () => {
