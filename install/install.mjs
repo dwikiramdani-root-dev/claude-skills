@@ -5,7 +5,7 @@
 //
 //   --dry-run     print what would change, change nothing
 //   --local       install the plugin from this checkout instead of GitHub (for testing changes)
-//   --skip-deps   do not install superpowers or mattpocock/skills
+//   --skip-deps   do not install the official plugins or mattpocock/skills
 //   --claude-dir  target config folder (default ~/.claude); also skips plugin/dependency steps
 //                 when it is not the real ~/.claude, so tests never touch your live setup
 //
@@ -21,6 +21,10 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const GITHUB_SOURCE = 'dwikiramdani-root-dev/claude-skills';
 export const MARKETPLACE = 'dwiki-claude';
 export const PLUGIN = 'dwiki-dev';
+const OFFICIAL_MARKETPLACE = 'claude-plugins-official';
+const OFFICIAL_SOURCE = 'anthropics/claude-plugins-official';
+/** superpowers is required by dev-flow; the other two are standalone tools. */
+const OFFICIAL_PLUGINS = ['superpowers', 'claude-code-setup', 'claude-security'];
 const SHIPPED_SKILLS = ['dev-flow', 'project-overlay', 'rtk'];
 
 /** Deep merge: objects recurse, arrays are unioned (existing order first), existing scalars win. */
@@ -136,9 +140,17 @@ function stepPlugin({ dryRun, local }) {
   run(dryRun, 'claude', ['plugin', 'install', `${PLUGIN}@${MARKETPLACE}`]);
 }
 
+/** Everything installed from other sources, in order. The marketplace comes first: a new machine may not have it yet. */
+export function depCommands() {
+  return [
+    ['claude', ['plugin', 'marketplace', 'add', OFFICIAL_SOURCE]],
+    ...OFFICIAL_PLUGINS.map((name) => ['claude', ['plugin', 'install', `${name}@${OFFICIAL_MARKETPLACE}`]]),
+    ['npx', ['skills@latest', 'add', 'mattpocock/skills']],
+  ];
+}
+
 function stepDeps({ dryRun }) {
-  run(dryRun, 'claude', ['plugin', 'install', 'superpowers@claude-plugins-official']);
-  run(dryRun, 'npx', ['skills@latest', 'add', 'mattpocock/skills']);
+  for (const [cmd, args] of depCommands()) run(dryRun, cmd, args);
 }
 
 function main() {
